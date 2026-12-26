@@ -13,7 +13,7 @@ A Java-based test automation framework built with Selenium WebDriver, TestNG, Ma
 - JSON Data-Driven Testing
 - SLF4J & Logback
 - Allure Reporting
-- GitHub Actions CI/CD
+- GitHub Actions CI
 
 ## Key Features
 
@@ -24,45 +24,42 @@ A Java-based test automation framework built with Selenium WebDriver, TestNG, Ma
 - JSON-based test data
 - Automatic screenshot capture on test failure
 - Logging and Allure reporting
-- Automated CI/CD execution in headless mode
+- Headless Chrome tests in GitHub Actions
 
-## Test Coverage
+## What runs
 
-The framework includes automated login scenarios for [SauceDemo](https://www.saucedemo.com/).
+Maven Surefire reads [testng.xml](testng.xml), which selects only [LoginTest](src/test/java/com/automation/tests/login/LoginTest.java). The API and integration classes are outside this suite.
 
-Current verified CI execution: **4 tests passed, 0 failures**.
+[LoginDataProvider](src/test/java/com/automation/testdata/LoginDataProvider.java) supplies one test invocation per row in [login-data.json](src/test/resources/testdata/login-data.json). The current fixture contains one valid login and three invalid logins. Check the [workflow runs](https://github.com/khaledmostafaelsayed/selenium-login-framework/actions/workflows/selenium-tests.yml) for actual pass and failure counts.
 
-## Running Tests
+## Running the UI suite
 
-Run all tests selected by Maven/TestNG:
+These commands open a browser and submit login forms to the configured site (SauceDemo by default). Headless mode hides the window but still contacts the site. For an offline review, inspect the suite and fixture files without running Maven tests.
+
+Run from the repository root with JDK 21, Maven and Chrome in an authorized test environment.
 
 ```bash
 mvn clean test
 ```
 
-Run tests in headless mode:
+To reproduce the [GitHub Actions workflow](.github/workflows/selenium-tests.yml) settings locally, use its Maven command.
 
 ```bash
-mvn clean test -Dheadless=true
+mvn -B -ntp clean test -Dbrowser=chrome -Dheadless=true -Dexplicit.wait=15 -Ddataprovider.threads=1
 ```
 
-Configure browser and timeout:
+| Property | Local default | GitHub Actions |
+| --- | --- | --- |
+| `browser` | `chrome` | `chrome` |
+| `headless` | `false` | `true` |
+| `explicit.wait` (seconds) | 10 | 15 |
+| `dataprovider.threads` | 2 | 1 |
 
-```bash
-mvn clean test -Dbrowser=chrome -Dexplicit.wait=15
-```
+The first three defaults come from [config.properties](src/test/resources/config/config.properties). The provider thread count comes from [pom.xml](pom.xml). Both data providers allow parallel execution. To isolate a failure that appears only in parallel, set `-Ddataprovider.threads=1` locally while keeping other settings unchanged.
 
-## Reporting
+## Test results
 
-Test execution results are available through Maven Surefire and Allure.
-
-Failure screenshots and execution logs are saved under `target/`.
-
-## CI/CD
-
-GitHub Actions runs the automated tests on pushes and pull requests.
-
-[View GitHub Actions](https://github.com/khaledmostafaelsayed/selenium-login-framework/actions)
+The workflow is configured for pushes, pull requests and manual dispatch. Open a run and download `selenium-test-results` within seven days. The upload step runs even after test failure and collects available files from `target/surefire-reports/`, `target/allure-results/`, `target/screenshots/` and `target/logs/`.
 
 ## Repository
 

@@ -30,6 +30,17 @@ public final class ConfigReader {
     private ConfigReader() {
     }
 
+    public static boolean isHeadless() {
+        String value = getProperty("headless");
+        if ("true".equalsIgnoreCase(value)) {
+            return true;
+        }
+        if ("false".equalsIgnoreCase(value)) {
+            return false;
+        }
+        throw new IllegalArgumentException("Invalid headless setting. Expected true or false.");
+    }
+
     public static String getProperty(String key) {
 
         // Allow overriding configuration from command line

@@ -32,8 +32,7 @@ public final class DriverFactory {
                 .getProperty("browser")
                 .toLowerCase(Locale.ROOT);
 
-        boolean headless = Boolean.parseBoolean(
-                ConfigReader.getProperty("headless"));
+        boolean headless = ConfigReader.isHeadless();
 
         log.info(
                 "Initializing browser: {}, headless: {}",

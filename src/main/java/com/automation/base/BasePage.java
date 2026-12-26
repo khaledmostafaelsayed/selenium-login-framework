@@ -1,8 +1,6 @@
 
 package com.automation.base;
 
-import java.time.Duration;
-
 import org.openqa.selenium.By;
 import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.WebElement;
@@ -23,11 +21,7 @@ public class BasePage {
         }
 
         this.driver = driver;
-        this.wait = new WebDriverWait(
-                driver,
-                Duration.ofSeconds(
-                        Long.parseLong(
-                                ConfigReader.getProperty("explicit.wait"))));
+        this.wait = new WebDriverWait(driver, ConfigReader.explicitWait());
     }
 
     // Wait for Element Visibility

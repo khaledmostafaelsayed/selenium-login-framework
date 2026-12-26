@@ -33,6 +33,8 @@ public final class DriverFactory {
                 .toLowerCase(Locale.ROOT);
 
         boolean headless = ConfigReader.isHeadless();
+        // Reject invalid page waits before allocating a browser session.
+        ConfigReader.explicitWait();
 
         log.info(
                 "Initializing browser: {}, headless: {}",

@@ -3,6 +3,7 @@ package com.automation.config;
 
 import java.io.InputStream;
 import java.io.IOException;
+import java.time.Duration;
 import java.util.Properties;
 
 public final class ConfigReader {
@@ -39,6 +40,19 @@ public final class ConfigReader {
             return false;
         }
         throw new IllegalArgumentException("Invalid headless setting. Expected true or false.");
+    }
+
+    public static Duration explicitWait() {
+        String value = getProperty("explicit.wait");
+        try {
+            long seconds = Long.parseLong(value);
+            if (seconds > 0) {
+                return Duration.ofSeconds(seconds);
+            }
+        } catch (NumberFormatException ignored) {
+            // The parser includes the supplied value in its exception message.
+        }
+        throw new IllegalArgumentException("Invalid explicit.wait setting. Expected positive whole seconds.");
     }
 
     public static String getProperty(String key) {

@@ -1,8 +1,6 @@
 
 package com.automation.driver;
 
-import java.util.Locale;
-
 import org.openqa.selenium.WebDriver;
 
 import org.openqa.selenium.chrome.ChromeDriver;
@@ -28,9 +26,7 @@ public final class DriverFactory {
 
     public static WebDriver createDriver() {
 
-        String browser = ConfigReader
-                .getProperty("browser")
-                .toLowerCase(Locale.ROOT);
+        String browser = ConfigReader.browser();
 
         boolean headless = ConfigReader.isHeadless();
         // Reject invalid page waits before allocating a browser session.
@@ -79,8 +75,7 @@ public final class DriverFactory {
                 break;
 
             default:
-                throw new IllegalArgumentException(
-                        "Unsupported browser: " + browser);
+                throw new IllegalStateException("No driver for the configured browser.");
         }
 
         if (!headless) {

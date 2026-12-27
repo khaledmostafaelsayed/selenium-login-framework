@@ -4,6 +4,7 @@ package com.automation.config;
 import java.io.InputStream;
 import java.io.IOException;
 import java.time.Duration;
+import java.util.Locale;
 import java.util.Properties;
 
 public final class ConfigReader {
@@ -29,6 +30,15 @@ public final class ConfigReader {
     }
 
     private ConfigReader() {
+    }
+
+    public static String browser() {
+        String browser = getProperty("browser").toLowerCase(Locale.ROOT);
+        return switch (browser) {
+            case "chrome", "firefox", "edge" -> browser;
+            default -> throw new IllegalArgumentException(
+                    "Invalid browser setting. Expected chrome, firefox or edge.");
+        };
     }
 
     public static boolean isHeadless() {

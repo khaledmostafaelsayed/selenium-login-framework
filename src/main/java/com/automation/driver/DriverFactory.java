@@ -78,14 +78,26 @@ public final class DriverFactory {
                 throw new IllegalStateException("No driver for the configured browser.");
         }
 
-        if (!headless) {
-            driver.manage().window().maximize();
+        try {
+            if (!headless) {
+                driver.manage().window().maximize();
+            }
+
+            log.info(
+                    "WebDriver created successfully for browser: {}",
+                    browser);
+
+            return driver;
+        } catch (RuntimeException setupFailure) {
+            // DriverManager cannot clean up a session that the factory never returned.
+            try {
+                driver.quit();
+            } catch (RuntimeException quitFailure) {
+                if (quitFailure != setupFailure) {
+                    setupFailure.addSuppressed(quitFailure);
+                }
+            }
+            throw setupFailure;
         }
-
-        log.info(
-                "WebDriver created successfully for browser: {}",
-                browser);
-
-        return driver;
     }
 }

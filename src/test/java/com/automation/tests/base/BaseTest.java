@@ -21,6 +21,8 @@ public class BaseTest {
     @BeforeMethod
     public void setUp() {
 
+        String baseUrl = ConfigReader.baseUrl();
+
         log.info("Starting browser setup");
 
         WebDriver driver = DriverFactory.createDriver();
@@ -30,8 +32,6 @@ public class BaseTest {
                 .pageLoadTimeout(Duration.ofSeconds(60));
 
         log.info("WebDriver initialized successfully");
-
-        String baseUrl = ConfigReader.getProperty("base.url");
 
         log.info("Navigating to application URL");
 

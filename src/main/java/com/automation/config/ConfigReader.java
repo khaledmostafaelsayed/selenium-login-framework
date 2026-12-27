@@ -3,6 +3,8 @@ package com.automation.config;
 
 import java.io.InputStream;
 import java.io.IOException;
+import java.net.URI;
+import java.net.URISyntaxException;
 import java.time.Duration;
 import java.util.Locale;
 import java.util.Properties;
@@ -30,6 +32,23 @@ public final class ConfigReader {
     }
 
     private ConfigReader() {
+    }
+
+    public static String baseUrl() {
+        String value = getProperty("base.url");
+        try {
+            URI uri = new URI(value);
+            int port = uri.getPort();
+            if (("http".equalsIgnoreCase(uri.getScheme()) || "https".equalsIgnoreCase(uri.getScheme()))
+                    && uri.getHost() != null && uri.getRawUserInfo() == null
+                    && (port == -1 || (port > 0 && port <= 65535))) {
+                return value;
+            }
+        } catch (URISyntaxException ignored) {
+            // URI syntax errors can include the entire supplied URL.
+        }
+        throw new IllegalArgumentException(
+                "Invalid base.url setting. Expected an HTTP(S) URL with a host, valid port and no user info.");
     }
 
     public static String browser() {
